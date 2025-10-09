@@ -1,0 +1,5 @@
+
+
+
+bun add react-router
+bun add axios html2canvas react-hot-toast react-to-print
