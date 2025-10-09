@@ -1,7 +1,10 @@
 //
 
 import { useState } from "react";
-import Model from "../components/Model";
+import { Link, useNavigate } from "react-router";
+import ProfileInfoCard from "../components/Cards/ProfileInfoCard";
+import Modal from "../components/Model";
+import useUserContext from "../hooks/useUserContext";
 import Login from "./Auth/Login";
 import Signup from "./Auth/Signup";
 
@@ -24,13 +27,16 @@ const features = [
 ];
 
 export default function LandingPage() {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
+
+  const { user } = useUserContext();
 
   const [openAuthModel, setOpenAuthModel] = useState(false);
   const [currentPage, setCurrentPage] = useState("login");
 
   const handleCTA = () => {
-    return {};
+    if (!user) setOpenAuthModel(true);
+    else navigate("/dashboard");
   };
 
   return (
@@ -38,13 +44,20 @@ export default function LandingPage() {
       <div className="container mx-auto px-4 py-6">
         {/* Header */}
         <header className="flex justify-between items-center mb-16">
-          <h3 className="text-xl font-bold">Resume Builder</h3>
-          <button
-            className="bg-purple-100 text-sm font-semibold text-black px-7 py-2.5 rounded-lg hover:bg-gray-800 hover:text-white transition-colors"
-            onClick={() => setOpenAuthModel(true)}
-          >
-            Login / Sign Up
-          </button>
+          <Link to={"/"}>
+            <h3 className="text-xl font-bold cursor-pointer">Resume Builder</h3>
+          </Link>
+
+          {user ? (
+            <ProfileInfoCard />
+          ) : (
+            <button
+              className="bg-purple-100 text-sm font-semibold text-black px-7 py-2.5 rounded-lg hover:bg-gray-800 hover:text-white transition-colors"
+              onClick={() => setOpenAuthModel(true)}
+            >
+              Login / Sign Up
+            </button>
+          )}
         </header>
 
         {/* Hero Content */}
@@ -101,7 +114,7 @@ export default function LandingPage() {
         <p className="text-secondary text-center">Made with ... Happy Coding</p>
       </div>
 
-      <Model
+      <Modal
         isOpen={openAuthModel}
         onClose={() => {
           setOpenAuthModel(false);
@@ -115,7 +128,7 @@ export default function LandingPage() {
             <Signup setCurrentPage={setCurrentPage} />
           )}
         </div>
-      </Model>
+      </Modal>
     </div>
   );
 }

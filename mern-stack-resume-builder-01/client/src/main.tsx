@@ -3,7 +3,7 @@ import { Toaster } from "react-hot-toast";
 import { RouterProvider } from "react-router";
 import UserProvider from "./context/userProvider.tsx";
 import "./index.css";
-import router from "./routes/index.ts";
+import { router } from "./routes/index.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <UserProvider>

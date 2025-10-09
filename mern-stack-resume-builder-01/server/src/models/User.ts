@@ -8,7 +8,22 @@ const UserSchema = new Schema<iUser>(
     password: { type: String, required: true, select: false },
     profileImageUrl: { type: String, default: null },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
+
+// Automatically remove password from JSON responses
+UserSchema.set("toJSON", {
+  transform: (_doc, ret) => {
+    delete ret.password;
+    return ret;
+  },
+});
+
+UserSchema.set("toObject", {
+  transform: (_doc, ret) => {
+    delete ret.password;
+    return ret;
+  },
+});
 
 export const User = model<iUser>("User", UserSchema);

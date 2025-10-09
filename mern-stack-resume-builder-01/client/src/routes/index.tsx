@@ -6,7 +6,7 @@ import Dashboard from "../pages/Home/Dashboard";
 import LandingPage from "../pages/LandingPage";
 import EditResume from "../pages/ResumeUpdate/EditResume";
 
-export default createBrowserRouter([
+export const router = createBrowserRouter([
   {
     path: "/",
     Component: App,
@@ -25,11 +25,11 @@ export default createBrowserRouter([
       },
       {
         path: "login",
-        Component: Login,
+        element: <Login setCurrentPage={() => {}} />,
       },
       {
-        path: "signup",
-        Component: Signup,
+        path: "login",
+        element: <Signup setCurrentPage={() => {}} />,
       },
     ],
   },

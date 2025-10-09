@@ -26,25 +26,20 @@ export const registerUser = catchAsync(async (req, res) => {
     profileImageUrl,
   });
 
-  user.toObject();
-
-  response(res, 201, { ...user, token: generateToken(user._id as string) });
+  response(res, 201, { user, token: generateToken(user._id as string) });
 });
 
 // USER LOGIN FUNCTION
 export const loginUser = catchAsync(async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email }).select("password");
+  const user = await User.findOne({ email }).select("+password");
   if (!user) return response(res, 401, { message: "Invalid credentials" });
 
-  const { password: hashedPass, ...rest } = user;
-
-  const isValid = await bcrypt.compare(password, hashedPass || "");
-
+  const isValid = await bcrypt.compare(password, user.password || "");
   if (!isValid) throw new Error("Invalid credentials");
 
-  response(res, 200, { user: rest, token: generateToken(user._id as string) });
+  response(res, 200, { user, token: generateToken(user._id as string) });
 });
 
 // GET USER PROFILE FUNCTION
@@ -56,15 +51,13 @@ export const getUserProfile = catchAsync(async (req, res) => {
 
 // UPLOAD IMAGE CONTROLLER
 export const uploadImage = catchAsync(async (req, res) => {
-  const { file, protocol, get } = req;
-
-  if (!file) return response(res, 400, { message: "File not found" });
+  if (!req.file) return response(res, 400, { message: "File not found" });
   const imageUrl = joinString(
-    protocol,
+    req.protocol,
     "://",
-    get("host") || "",
+    req.get("host") || "",
     "/uploads/",
-    file.filename
+    req.file.filename
   );
   response(res, 200, { imageUrl });
 });

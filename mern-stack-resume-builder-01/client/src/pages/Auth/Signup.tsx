@@ -1,8 +1,15 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 //
 
 import * as React from "react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
 import Input from "../../components/Inputs/Input";
 import { ProfilePicSelector } from "../../components/Inputs/ProfilePicSelector";
+import useUserContext from "../../hooks/useUserContext";
+import { API_PATHS } from "../../utils/apiPaths";
+import axiosInstance from "../../utils/axiosInstance";
+import uploadImage from "../../utils/uploadImage";
 
 interface iProps {
   setCurrentPage: React.Dispatch<React.SetStateAction<string>>;
@@ -10,20 +17,58 @@ interface iProps {
 
 export default function Signup({ setCurrentPage }: iProps) {
   const [profilePic, setProfilePic] = React.useState<File | null>(null);
-  const [fullName, setFullName] = React.useState<string>("");
+  const [name, setFullName] = React.useState<string>("");
   const [email, setEmail] = React.useState<string>("");
   const [password, setPassword] = React.useState<string>("");
   const [error, setError] = React.useState<string | null>(null);
+  const navigate = useNavigate();
+  const { updateUser } = useUserContext();
 
   // Handle signup form submit
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    if (!email || !password) {
-      setError("Enter email and password!");
-      return;
-    }
     setError(null);
+
+    const fields = {
+      profilePic: profilePic ? null : "Select a profile pic!",
+      name: name ? null : "Enter a full name!",
+      email: email ? null : "Enter an email!",
+      password: password ? null : "Enter a password!",
+    };
+
+    for (const key in fields) {
+      if (fields[key as keyof typeof fields]) {
+        setError(fields[key as keyof typeof fields]);
+        return;
+      }
+    }
+
+    try {
+      // Upload image
+      const { imageUrl } = await uploadImage(profilePic as File);
+      const profileImageUrl = imageUrl || "";
+
+      // Upload data to database
+      const { data } = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
+        name,
+        email,
+        password,
+        profileImageUrl,
+      });
+
+      if (data?.token) {
+        toast.success("User created successfully!");
+        localStorage.setItem("token", data.token);
+        updateUser(data);
+        navigate("/dashboard");
+      }
+    } catch (error: any) {
+      const errMsg =
+        error.response?.data?.message ||
+        "Something went wrong, please try again later";
+      toast.error(errMsg);
+      setError(errMsg);
+    }
   };
 
   return (
@@ -37,7 +82,7 @@ export default function Signup({ setCurrentPage }: iProps) {
         <ProfilePicSelector image={profilePic} setImage={setProfilePic} />
 
         <Input
-          value={fullName}
+          value={name}
           required
           onChange={({ target }) => setFullName(target.value)}
           label="Full Name"

@@ -10,9 +10,9 @@ import { toMongoId } from "../utils/toMongoId";
 
 export const createResume = catchAsync(async (req, res) => {
   const newResume = await Resume.create({
+    ...defaultResumeData,
     userId: toMongoId(req.user?._id),
     title: req.body.title,
-    ...defaultResumeData,
   });
 
   response(res, 201, newResume);

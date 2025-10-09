@@ -15,7 +15,7 @@ interface iProps extends iChildren {
   onActionClick?: () => void;
 }
 
-export default function Model({
+export default function Modal({
   children,
   isOpen,
   onClose,

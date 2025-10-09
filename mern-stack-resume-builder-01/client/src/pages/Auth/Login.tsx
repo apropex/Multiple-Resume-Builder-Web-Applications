@@ -23,12 +23,12 @@ export default function Login({ setCurrentPage }: iProps) {
   // Handle login form submit
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
 
     if (!email || !password) {
       setError("Enter email and password!");
       return;
     }
-    setError(null);
 
     try {
       const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
@@ -42,11 +42,11 @@ export default function Login({ setCurrentPage }: iProps) {
         navigate("/dashboard");
       }
     } catch (error: any) {
-      if (error.response && error.response.data.message) {
-        setError(error.response.data.message);
-      } else {
-        setError("Something went wrong, please try again later");
-      }
+      const errMsg =
+        error.response?.data?.message ||
+        "Something went wrong, please try again later";
+      toast.error(errMsg);
+      setError(errMsg);
     }
   };
 
