@@ -4,18 +4,13 @@ import { Trash2Icon, Upload, User } from "lucide-react";
 import * as React from "react";
 
 interface iProps {
-  image: File | null;
+  image?: string;
   setImage: React.Dispatch<React.SetStateAction<File | null>>;
   preview?: string | null;
   setPreview?: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export function ProfilePicSelector({
-  image,
-  setImage,
-  preview,
-  setPreview,
-}: iProps) {
+export function ProfilePicSelector({ image, setImage, preview, setPreview }: iProps) {
   const [previewUrl, setPreviewUrl] = React.useState<string>("");
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 

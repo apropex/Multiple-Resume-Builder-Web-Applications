@@ -97,6 +97,10 @@ export const defaultResumeData: Partial<iResume> = {
     designation: "",
     summary: "",
   },
+  template: {
+    theme: "",
+    colorPalette: [],
+  },
   contactInfo: {
     email: "",
     phone: "",
@@ -149,5 +153,5 @@ export const defaultResumeData: Partial<iResume> = {
       progress: 0,
     },
   ],
-  interests: [""],
+  interests: [],
 };

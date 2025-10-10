@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 //
 
 import * as React from "react";
@@ -8,6 +7,7 @@ import Input from "../../components/Inputs/Input";
 import useUserContext from "../../hooks/useUserContext";
 import { API_PATHS } from "../../utils/apiPaths";
 import axiosInstance from "../../utils/axiosInstance";
+import errorHandler from "../../utils/errorHandler";
 
 interface iProps {
   setCurrentPage: React.Dispatch<React.SetStateAction<string>>;
@@ -41,12 +41,8 @@ export default function Login({ setCurrentPage }: iProps) {
         updateUser(data);
         navigate("/dashboard");
       }
-    } catch (error: any) {
-      const errMsg =
-        error.response?.data?.message ||
-        "Something went wrong, please try again later";
-      toast.error(errMsg);
-      setError(errMsg);
+    } catch (error) {
+      setError(errorHandler(error));
     }
   };
 

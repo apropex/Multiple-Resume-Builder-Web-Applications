@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 //
 
 import * as React from "react";
@@ -9,6 +8,7 @@ import { ProfilePicSelector } from "../../components/Inputs/ProfilePicSelector";
 import useUserContext from "../../hooks/useUserContext";
 import { API_PATHS } from "../../utils/apiPaths";
 import axiosInstance from "../../utils/axiosInstance";
+import errorHandler from "../../utils/errorHandler";
 import uploadImage from "../../utils/uploadImage";
 
 interface iProps {
@@ -62,12 +62,8 @@ export default function Signup({ setCurrentPage }: iProps) {
         updateUser(data);
         navigate("/dashboard");
       }
-    } catch (error: any) {
-      const errMsg =
-        error.response?.data?.message ||
-        "Something went wrong, please try again later";
-      toast.error(errMsg);
-      setError(errMsg);
+    } catch (error) {
+      setError(errorHandler(error));
     }
   };
 

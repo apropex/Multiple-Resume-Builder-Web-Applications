@@ -8,7 +8,7 @@ interface iProps extends React.ComponentProps<"input"> {
   label: string;
 }
 
-export default function Input({ label, className, type, ...props }: iProps) {
+export default function Input({ label, type, ...props }: iProps) {
   const [showPass, setShowPass] = React.useState<boolean>(false);
 
   const isPass = type === "password";
@@ -24,7 +24,7 @@ export default function Input({ label, className, type, ...props }: iProps) {
         <input
           type={isPass ? (showPass ? "text" : "password") : type}
           data-slot="input"
-          className={cn("w-full bg-transparent outline-none", className)}
+          className={cn("w-full bg-transparent outline-none")}
           {...props}
         />
 
