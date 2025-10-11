@@ -49,6 +49,10 @@
   button {
     @apply cursor-pointer;
   }
+
+  .form-title {
+    @apply text-lg font-semibold text-gray-900;
+  }
 }
 
 .input-box {

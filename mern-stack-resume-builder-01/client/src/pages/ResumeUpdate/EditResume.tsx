@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -17,7 +18,11 @@ import { API_PATHS } from "../../utils/apiPaths";
 import axiosInstance from "../../utils/axiosInstance";
 import errorHandler from "../../utils/errorHandler";
 import ContactInfoForm from "./Forms/ContactInfoForm";
+import EducationDetailsForm from "./Forms/EducationDetailsForm";
 import ProfileInfoForm from "./Forms/ProfileInfoForm";
+import ProjectsInfoForm from "./Forms/ProjectsInfoForm";
+import SkillsInfoForm from "./Forms/SkillsInfoForm";
+import WorkExperienceForm from "./Forms/WorkExperienceForm";
 
 export type tResume = Omit<iResume, "userId"> & { userId?: string };
 
@@ -101,7 +106,7 @@ export default function EditResume() {
   const [baseWidth, setBaseWidth] = useState<number>(800);
   const [openThemeSelector, setOpenThemeSelector] = useState<boolean>(false);
   const [openPreviewModel, setOpenPreviewModel] = useState<boolean>(false);
-  const [currentPage, setCurrentPage] = useState<string>("contact-info");
+  const [currentPage, setCurrentPage] = useState<string>("projects");
   const [progress, setProgress] = useState<number>(0);
   const [resumeData, setResumeData] = useState(defaultResumeData);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -139,6 +144,54 @@ export default function EditResume() {
           />
         );
 
+      case "work-experience":
+        return (
+          <WorkExperienceForm
+            workExperience={resumeData?.workExperience}
+            updateArrayItem={(index, key, value) => {
+              updateArrayItem("workExperience", index, key, value);
+            }}
+            addArrayItem={(newItem) => addArrayItem("workExperience", newItem)}
+            removeArrayItem={(index) => removeArrayItem("workExperience", index)}
+          />
+        );
+
+      case "education-info":
+        return (
+          <EducationDetailsForm
+            educationInfo={resumeData?.education}
+            updateArrayItem={(index, key, value) => {
+              updateArrayItem("education", index, key, value);
+            }}
+            addArrayItem={(newItem) => addArrayItem("education", newItem)}
+            removeArrayItem={(index) => removeArrayItem("education", index)}
+          />
+        );
+
+      case "skills":
+        return (
+          <SkillsInfoForm
+            skillsInfo={resumeData?.skills}
+            updateArrayItem={(index, key, value) => {
+              updateArrayItem("skills", index, key, value);
+            }}
+            addArrayItem={(newItem) => addArrayItem("skills", newItem)}
+            removeArrayItem={(index) => removeArrayItem("skills", index)}
+          />
+        );
+
+      case "projects":
+        return (
+          <ProjectsInfoForm
+            projectsInfo={resumeData?.projects}
+            updateArrayItem={(index, key, value) => {
+              updateArrayItem("projects", index, key, value);
+            }}
+            addArrayItem={(newItem) => addArrayItem("projects", newItem)}
+            removeArrayItem={(index) => removeArrayItem("projects", index)}
+          />
+        );
+
       default:
         return null;
     }
@@ -172,17 +225,67 @@ export default function EditResume() {
 
   // Update array items (Like workExperience[0], skills[1], etc.)
   const updateArrayItem = (
-    section: string,
+    section: keyof tResume,
     index: number,
     key: string,
     value: string
-  ) => {};
+  ) => {
+    setResumeData((prev) => {
+      const values = prev[section];
+
+      let updatedArray: any[] = [];
+
+      if (Array.isArray(values)) {
+        updatedArray = [...values];
+      }
+
+      if (key === null) {
+        updatedArray[index] = values;
+      } else {
+        updatedArray[index] = {
+          ...updatedArray?.[index],
+          [key]: value,
+        };
+      }
+
+      return {
+        ...prev,
+        [section]: updatedArray,
+      };
+    });
+  };
 
   // Add item to array
-  const addArrayItem = (section, newItem) => {};
+  const addArrayItem = (section: keyof tResume, newItem: Record<string, any>) => {
+    setResumeData((prev) => {
+      const values = prev[section];
+
+      if (Array.isArray(values)) {
+        return {
+          ...prev,
+          [section]: [...values, newItem],
+        };
+      }
+
+      return prev;
+    });
+  };
 
   // Remove item from array
-  const removeArrayItem = (section, index) => {};
+  const removeArrayItem = (section: keyof tResume, index: number) => {
+    setResumeData((prev) => {
+      const values = prev[section];
+
+      if (Array.isArray(values)) {
+        return {
+          ...prev,
+          [section]: [...values].splice(index, 1),
+        };
+      }
+
+      return prev;
+    });
+  };
 
   // Fetch resume info by ID
   const fetchResumeDetailsById = async () => {
