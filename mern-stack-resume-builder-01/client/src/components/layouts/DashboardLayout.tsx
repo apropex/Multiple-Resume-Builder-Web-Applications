@@ -12,7 +12,7 @@ export default function DashboardLayout({ children, activeMenu }: iProps) {
   const { user } = useUserContext();
 
   return (
-    <div className="">
+    <div className="bg-purple-100/40">
       <Navbar activeMenu={activeMenu} />
 
       {user && <div className="py-4 px-4 md:px-8 lg:px-12">{children}</div>}

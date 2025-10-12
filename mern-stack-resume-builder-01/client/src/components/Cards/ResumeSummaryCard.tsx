@@ -1,7 +1,7 @@
 //
 
 import { useEffect, useState } from "react";
-import { getLightColorFromImage } from "../../utils/helper";
+import { getLightColorFromImage } from "../../utils/getLightColorFromImage";
 
 //
 

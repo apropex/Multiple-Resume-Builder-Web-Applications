@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 
 interface iProps extends React.ComponentProps<"input"> {
-  label: string;
+  label?: string;
 }
 
 export default function Input({ label, type, ...props }: iProps) {
@@ -19,7 +19,7 @@ export default function Input({ label, type, ...props }: iProps) {
 
   return (
     <div className="">
-      <label className="text-[13px] text-slate-800">{label}</label>
+      {label && <label className="text-[13px] text-slate-800">{label}</label>}
       <div className="input-box">
         <input
           type={isPass ? (showPass ? "text" : "password") : type}

@@ -1,22 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  CircleAlertIcon,
-  DownloadIcon,
-  Palette,
-  SaveIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { DownloadIcon, Palette, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import TitleInput from "../../components/Inputs/TitleInput";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
-import StepProgress from "../../components/StepProgress";
+import RenderResume from "../../components/ResumeTemplates/RenderResume";
 import type { iResume } from "../../types";
 import { API_PATHS } from "../../utils/apiPaths";
 import axiosInstance from "../../utils/axiosInstance";
 import errorHandler from "../../utils/errorHandler";
+import AdditionalInfoForm from "./Forms/AdditionalInfoForm";
+import CertificationInfoForm from "./Forms/CertificationInfoForm";
 import ContactInfoForm from "./Forms/ContactInfoForm";
 import EducationDetailsForm from "./Forms/EducationDetailsForm";
 import ProfileInfoForm from "./Forms/ProfileInfoForm";
@@ -96,30 +90,162 @@ const defaultResumeData: tResume = {
   interests: [],
 };
 
+const sections = [
+  "profile-info",
+  "contact-info",
+  "work-experience",
+  "education-info",
+  "skills",
+  "projects",
+  "certifications",
+  "additional-info",
+];
+
 export default function EditResume() {
   const { resumeId } = useParams();
   const navigate = useNavigate();
 
-  const resumeRef = useRef(null);
+  const resumeRef = useRef<HTMLDivElement | null>(null);
   const resumeDownloadRef = useRef(null);
 
   const [baseWidth, setBaseWidth] = useState<number>(800);
   const [openThemeSelector, setOpenThemeSelector] = useState<boolean>(false);
   const [openPreviewModel, setOpenPreviewModel] = useState<boolean>(false);
-  const [currentPage, setCurrentPage] = useState<string>("projects");
+  const [currentPage, setCurrentPage] = useState<string>("profile-info");
   const [progress, setProgress] = useState<number>(0);
   const [resumeData, setResumeData] = useState(defaultResumeData);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Validate inputs
-  const validateAndNext = (e) => {};
+  const validateAndNext = () => {
+    const errors = [];
+
+    switch (currentPage) {
+      case "profile-info":
+        if (currentPage === "profile-info") {
+          const { fullName, designation, summary } = resumeData.profileInfo;
+          if (!fullName.trim()) errors.push("Full Name is required");
+          if (!designation.trim()) errors.push("Designation is required");
+          if (!summary?.trim()) errors.push("Summary is required");
+        }
+        break;
+
+      case "contact-info":
+        if (currentPage === "contact-info") {
+          const { email, phone } = resumeData.contactInfo;
+          if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email))
+            errors.push("Valid email is required");
+          if (!phone) errors.push("Phone number is required");
+        }
+        break;
+
+      case "work-experience":
+        resumeData.workExperience?.forEach(({ company, role, startDate, endDate }, i) => {
+          if (!company.trim()) errors.push(`Company is required in experience ${i + 1}`);
+          if (!role.trim()) errors.push(`Role is required in experience ${i + 1}`);
+          if (!startDate || !endDate)
+            errors.push(`Start-date and end-date is required in experience ${i + 1}`);
+        });
+        break;
+
+      case "education-info":
+        resumeData.education?.forEach(
+          ({ degree, institution, startDate, endDate }, i) => {
+            if (!degree.trim()) errors.push(`Degree is required in education ${i + 1}`);
+            if (!institution.trim())
+              errors.push(`Institution is required in education ${i + 1}`);
+            if (!startDate || !endDate)
+              errors.push(`Start-date and end-date is required in education ${i + 1}`);
+          }
+        );
+        break;
+
+      case "skills":
+        resumeData.skills?.forEach(({ name, progress }, i) => {
+          const p = Number(progress);
+          if (!name.trim()) errors.push(`Name is required in skill ${i + 1}`);
+          if (p < 1 || p > 100)
+            errors.push(`Skill progress must be in between 1 to 5 in skill ${i + 1}`);
+        });
+        break;
+
+      case "projects":
+        resumeData.projects?.forEach(({ title, description }, i) => {
+          if (!title.trim()) errors.push(`Title is required in project ${i + 1}`);
+          if (!description.trim())
+            errors.push(`Description is required in project ${i + 1}`);
+        });
+        break;
+
+      case "certifications":
+        resumeData.certifications?.forEach(({ title, issuer }, i) => {
+          if (!title.trim()) errors.push(`Title is required in certificate ${i + 1}`);
+          if (!issuer.trim()) errors.push(`Issuer is required in certificate ${i + 1}`);
+        });
+        break;
+
+      case "additional-info":
+        if (
+          resumeData.languages?.length === 0 ||
+          !resumeData.languages?.[0].name?.trim()
+        ) {
+          errors.push("At least language is required");
+        }
+        if (resumeData.interests?.length === 0 || !resumeData.interests?.[0].trim()) {
+          errors.push("At least interest is required");
+        }
+        break;
+
+      default:
+        break;
+    }
+
+    if (errors.length > 0) {
+      setErrorMsg(errors.join(", "));
+      return;
+    }
+
+    // Move to next page
+    setErrorMsg("");
+    goToNextStep();
+  };
 
   // Function to navigate to the next page
-  const goToNextStep = () => {};
+  const goToNextStep = () => {
+    if (currentPage === "additional-info") setOpenPreviewModel(true);
+
+    const currentIndex = sections.indexOf(currentPage);
+
+    if (currentIndex !== 1 && currentIndex < sections.length - 1) {
+      const nextIndex = currentIndex + 1;
+      setCurrentPage(sections[nextIndex]);
+
+      // Set progress as percentage
+      const percent = Math.round((nextIndex / (sections.length - 1)) * 100);
+      setProgress(percent);
+
+      if (window) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   // Function to navigate to teh previous page
-  const goBack = () => {};
+  const goBack = () => {
+    if (currentPage === "profile-info") navigate("/dashboard");
+
+    const currentIndex = sections.indexOf(currentPage);
+
+    if (currentIndex > 0) {
+      const prevIndex = currentIndex - 1;
+      setCurrentPage(sections[prevIndex]);
+
+      // Set progress as percentage
+      const percent = Math.round((prevIndex / (sections.length - 1)) * 100);
+      setProgress(percent);
+
+      if (window) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const renderForm = () => {
     switch (currentPage) {
@@ -192,6 +318,31 @@ export default function EditResume() {
           />
         );
 
+      case "certifications":
+        return (
+          <CertificationInfoForm
+            certificateInfo={resumeData?.certifications}
+            updateArrayItem={(index, key, value) => {
+              updateArrayItem("certifications", index, key, value);
+            }}
+            addArrayItem={(newItem) => addArrayItem("certifications", newItem)}
+            removeArrayItem={(index) => removeArrayItem("certifications", index)}
+          />
+        );
+
+      case "additional-info":
+        return (
+          <AdditionalInfoForm
+            languageInfo={resumeData?.languages}
+            interestInfo={resumeData?.interests}
+            updateArrayItem={(section, index, key, value) => {
+              updateArrayItem(section, index, key, value);
+            }}
+            addArrayItem={(section, newItem) => addArrayItem(section, newItem)}
+            removeArrayItem={(section, index) => removeArrayItem(section, index)}
+          />
+        );
+
       default:
         return null;
     }
@@ -227,7 +378,7 @@ export default function EditResume() {
   const updateArrayItem = (
     section: keyof tResume,
     index: number,
-    key: string,
+    key: string | null,
     value: string
   ) => {
     setResumeData((prev) => {
@@ -256,7 +407,10 @@ export default function EditResume() {
   };
 
   // Add item to array
-  const addArrayItem = (section: keyof tResume, newItem: Record<string, any>) => {
+  const addArrayItem = (
+    section: keyof tResume,
+    newItem: Record<string, any> | string
+  ) => {
     setResumeData((prev) => {
       const values = prev[section];
 
@@ -327,7 +481,11 @@ export default function EditResume() {
   // const reactToPrint = useReactToPrint({contentRef: resumeDownloadRef})
 
   // Function to update baseWidth based on the resume container size
-  const updateBaseWidth = () => {};
+  const updateBaseWidth = () => {
+    if (resumeRef?.current) {
+      setBaseWidth(resumeRef.current.offsetWidth);
+    }
+  };
 
   useEffect(() => {
     if (!window) return;
@@ -377,7 +535,7 @@ export default function EditResume() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-white rounded-lg border border-purple-100 overflow-hidden">
+          {/* <div className="bg-white rounded-lg border border-purple-100 overflow-hidden">
             <StepProgress progress={progress} />
 
             {renderForm()}
@@ -411,10 +569,17 @@ export default function EditResume() {
                 </button>
               </div>
             </div>
-          </div>
+          </div> */}
 
           <div ref={resumeRef} className="h-[100vh]">
             {/* Resume Template */}
+
+            <RenderResume
+              templatedId={resumeData?.template?.theme}
+              resumeData={resumeData}
+              colorPalette={resumeData?.template?.colorPalette || []}
+              containerWidth={baseWidth}
+            />
           </div>
         </div>
       </div>
