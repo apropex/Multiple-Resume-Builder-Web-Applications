@@ -1,14 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { DownloadIcon, Palette, Trash2Icon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CircleAlertIcon,
+  DownloadIcon,
+  Palette,
+  SaveIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router";
 import TitleInput from "../../components/Inputs/TitleInput";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import RenderResume from "../../components/ResumeTemplates/RenderResume";
+import StepProgress from "../../components/StepProgress";
 import type { iResume } from "../../types";
 import { API_PATHS } from "../../utils/apiPaths";
 import axiosInstance from "../../utils/axiosInstance";
 import errorHandler from "../../utils/errorHandler";
+import joinString from "../../utils/joinString";
 import AdditionalInfoForm from "./Forms/AdditionalInfoForm";
 import CertificationInfoForm from "./Forms/CertificationInfoForm";
 import ContactInfoForm from "./Forms/ContactInfoForm";
@@ -102,7 +113,7 @@ const sections = [
 ];
 
 export default function EditResume() {
-  const { resumeId } = useParams();
+  const { resumeId } = useParams() as { resumeId: string };
   const navigate = useNavigate();
 
   const resumeRef = useRef<HTMLDivElement | null>(null);
@@ -217,7 +228,7 @@ export default function EditResume() {
 
     const currentIndex = sections.indexOf(currentPage);
 
-    if (currentIndex !== 1 && currentIndex < sections.length - 1) {
+    if (currentIndex < sections.length - 1) {
       const nextIndex = currentIndex + 1;
       setCurrentPage(sections[nextIndex]);
 
@@ -470,7 +481,47 @@ export default function EditResume() {
   };
 
   // upload thumbnail and resume profile image
-  const uploadResumeImage = async () => {};
+  const uploadResumeImage = async () => {
+    try {
+      setIsLoading(true);
+
+      fixTailwindColors(resumeRef.current);
+      const imageDataUrl = await captureElementAsImage(resumeRef.current);
+
+      // Convert base64 to File
+      const thumbnailFile = dataURLtoFile(
+        imageDataUrl,
+        joinString("resume-", resumeId, ".png")
+      );
+
+      const profileImageFile = resumeData?.profileInfo?.profileImg || null;
+
+      const formData = new FormData();
+
+      if (profileImageFile) formData.append("profileImage", profileImageFile);
+      if (thumbnailFile) formData.append("thumbnail", thumbnailFile);
+
+      const { data: uploadResponse } = await axiosInstance.put(
+        API_PATHS.RESUME.UPLOAD_IMAGE(resumeId),
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      const { thumbnailLink, profilePreviewUrl } = uploadResponse;
+
+      // Call the second API to update other resume data
+      await updateResumeDetails(thumbnailLink, profilePreviewUrl);
+
+      toast.success("Resume update successfully");
+      navigate("/dashboard");
+
+      // 4hr15mnt
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const updateResumeDetails = async () => {};
 
@@ -535,7 +586,7 @@ export default function EditResume() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* <div className="bg-white rounded-lg border border-purple-100 overflow-hidden">
+          <div className="bg-white rounded-lg border border-purple-100 overflow-hidden">
             <StepProgress progress={progress} />
 
             {renderForm()}
@@ -569,7 +620,7 @@ export default function EditResume() {
                 </button>
               </div>
             </div>
-          </div> */}
+          </div>
 
           <div ref={resumeRef} className="h-[100vh]">
             {/* Resume Template */}

@@ -11,10 +11,15 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import type { tResume } from "../../pages/ResumeUpdate/EditResume";
-import { formatYearMonth } from "../../utils/helper";
+import { formatStartEndDate } from "../../utils/helper";
 import joinString from "../../utils/joinString";
+import CertificationInfo from "../ResumeSections/CertificationInfo";
 import ContactInfo from "../ResumeSections/ContactInfo";
 import EducationInfo from "../ResumeSections/EducationInfo";
+import LanguageSection from "../ResumeSections/LanguageSection";
+import ProjectInfo from "../ResumeSections/ProjectInfo";
+import SkillSection from "../ResumeSections/SkillSection";
+import WorkExperience from "../ResumeSections/WorkExperience";
 
 interface iProps {
   resumeData: tResume;
@@ -136,11 +141,7 @@ export default function TemplateOne({
                   key={joinString("education_", index)}
                   degree={data.degree}
                   institution={data.institution}
-                  duration={joinString(
-                    formatYearMonth(data?.startDate),
-                    "-",
-                    formatYearMonth(data?.endDate)
-                  )}
+                  duration={formatStartEndDate(data?.startDate, data?.endDate)}
                 />
               ))}
             </div>
@@ -148,23 +149,100 @@ export default function TemplateOne({
             <div className="mt-5">
               <Title text={"Languages"} color={themeColors[1]} />
 
-              {resumeData.education?.map((data, index) => (
-                <LanguageSection
-                  key={joinString("education_", index)}
-                  degree={data.degree}
-                  institution={data.institution}
-                  duration={joinString(
-                    formatYearMonth(data?.startDate),
-                    "-",
-                    formatYearMonth(data?.endDate)
-                  )}
-                />
-              ))}
+              <LanguageSection
+                languages={resumeData.languages}
+                accentColor={themeColors[3]}
+                bgColor={themeColors[2]}
+              />
             </div>
           </div>
         </div>
 
-        <div className="col-span-8 pt-10 mr-10 pb-5"></div>
+        <div className="col-span-8 pt-10 mr-10 pb-5">
+          <div className="">
+            <Title text={"Professional Summary"} color={themeColors[1]} />
+            <p className="text-sm font-medium">{resumeData.profileInfo.summary}</p>
+          </div>
+
+          <div className="mt-4">
+            <Title text={"Work Experience"} color={themeColors[1]} />
+            {resumeData.workExperience?.map((experience, index) => (
+              <WorkExperience
+                key={joinString("experience_", index)}
+                company={experience.company}
+                role={experience.role}
+                duration={formatStartEndDate(experience.startDate, experience.endDate)}
+                durationColor={themeColors[4]}
+                description={experience.description}
+              />
+            ))}
+          </div>
+
+          <div className="mt-4">
+            <Title text={"Projects"} color={themeColors[1]} />
+
+            {resumeData.projects?.map((project, index) => (
+              <ProjectInfo
+                key={joinString("project_", index)}
+                title={project.title}
+                description={project.description}
+                githubLink={project.github}
+                liveDemo={project.liveDemo}
+                bgColor={themeColors[2]}
+              />
+            ))}
+          </div>
+
+          <div className="mt-4">
+            <Title text={"Skills"} color={themeColors[1]} />
+
+            <SkillSection
+              skills={resumeData.skills}
+              accentColor={themeColors[3]}
+              bgColor={themeColors[2]}
+            />
+          </div>
+
+          <div className="mt-4">
+            <Title text={"Certifications"} color={themeColors[1]} />
+
+            <div className="">
+              {resumeData.certifications?.map((data, index) => (
+                <CertificationInfo
+                  key={joinString("certificate_", index)}
+                  title={data.title}
+                  issuer={data.issuer}
+                  year={String(data.year)}
+                  bgColor={themeColors[2]}
+                />
+              ))}
+            </div>
+          </div>
+
+          {Array.isArray(resumeData.interests) && resumeData.interests?.[0] !== "" && (
+            <div className="mt-4">
+              <Title text={"Interests"} color={themeColors[1]} />
+
+              <div className="flex items-center flex-wrap gap-3 mt-4">
+                {resumeData.interests?.map((interest, index) => {
+                  if (!interest) return null;
+
+                  return (
+                    <div
+                      key={joinString("interest_", index)}
+                      className="text-[10px] font-medium py-1 px-3 rounded-lg"
+                      style={{ backgroundColor: themeColors[2] }}
+                    >
+                      {interest}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/*  */}
+        </div>
       </div>
     </div>
   );
